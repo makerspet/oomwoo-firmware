@@ -126,6 +126,9 @@ watchdog. During development, the simulated MCU serial tool in
 - **Arduino (`arduino/`, pilot):** the U28 firmware as an Arduino sketch on WCH's official core,
   with an OOMWOO board variant and an OOMWOO library (the same portable code). Hack `loop()`;
   the safety parts run from a timer interrupt. See [arduino/README.md](arduino/README.md).
+- **Camera bring-up (`bringup/gc2145-esp32s3/`):** a GC2145 module on an ESP32-S3 camera board
+  (N16R8), with a PC script to grab JPEGs, change the frame size and read or write sensor
+  registers. The sketch header lists the driver settings that clean frames need.
 - **Protocol core (`src/`, `tests/`):** portable C11, tested on the host.
 
 ## Protocol core
