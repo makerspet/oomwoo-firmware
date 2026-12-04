@@ -27,7 +27,9 @@
 // - The driver's FB-SIZE log line crashes the chip (cam_task stack): log_hook().
 // - frame2jpg() stops at 128 KB: capture() encodes through frame2jpg_cb().
 // Measured: QVGA 28.6 fps, VGA 10.6, SVGA 4.0, XGA 4.4, HD 7.0, UXGA 2.2.
-// photo.jpg is a reference shot (400x296).
+// Field of view: only SVGA (the full sensor subsampled 1/2) and UXGA show the
+// whole field; the driver crops the other sizes. The stock lens is sharp in the
+// middle and soft at the edges. Reference shots at each size are in shots/.
 #include <Arduino.h>
 
 #include "esp_camera.h"
