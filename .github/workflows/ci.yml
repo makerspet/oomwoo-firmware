@@ -216,7 +216,8 @@ jobs:
         run: |
           make -C mcu all
           make -C mcu BOARD=evt all
-          for f in robot/u13 robot/u28 robot/dock evt/u13 evt/u28; do test -s mcu/build/$f.bin; done
+          make -C mcu BOARD=devboard devboard
+          for f in robot/u13 robot/u28 robot/dock evt/u13 evt/u28 devboard/devboard; do test -s mcu/build/$f.bin; done
 
   arduino:
     name: Arduino sketch (U28 on WCH's core)

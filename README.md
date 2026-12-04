@@ -123,6 +123,9 @@ watchdog. During development, the simulated MCU serial tool in
   make -C mcu            # build/robot/u13.bin, u28.bin and dock.bin
   make -C mcu test       # host tests of the shared logic
   ```
+- **CH32V307 core board (`mcu/devboard/`):** bring-up image for an off-the-shelf CH32V307VCT6
+  board: a console on the USB high-speed port (the robot's phone port) as a USB serial port,
+  plus chip, crystal, RAM, I2C and USB throughput checks. `make -C mcu BOARD=devboard devboard`.
 - **Arduino (`arduino/`, pilot):** the U28 firmware as an Arduino sketch on WCH's official core,
   with an OOMWOO board variant and an OOMWOO library (the same portable code). Hack `loop()`;
   the safety parts run from a timer interrupt. See [arduino/README.md](arduino/README.md).

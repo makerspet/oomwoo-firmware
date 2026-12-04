@@ -5,6 +5,7 @@
 #   scripts/fetch-wch-sdk.sh         # once: pinned WCH SDK into third_party/
 #   make                             # all three images in build/robot/
 #   make u13 | make u28 | make dock
+#   make devboard                    # bring-up image for a CH32V307 core board
 #   make flash-u13 | flash-u28 | flash-dock   # WCH-LinkE + wlink
 #
 # Plain GNU make, no IDE. Works in WSL2, Linux, macOS and CI.
@@ -65,6 +66,17 @@ U28_VSRCS := $(U28_PERIPH:%=$(U28_SDK)/Peripheral/src/ch32l103_%.c) $(U28_SDK)/C
 U28_ASM   := $(U28_SDK)/Startup/startup_ch32l103.S
 U28_VENDOR_EXTRA := -include u28/wch_globals.h
 
+# ---------------------------------------------------------------- dev board
+# Bring-up image for a CH32V307 core board (USB HS serial console); reuses
+# U13's clock setup. Not part of "all".
+DEVB_ARCH  := $(U13_ARCH)
+DEVB_DEFS  := -DCH32V30x_D8C -DHSE_VALUE=8000000
+DEVB_INC   := -Idevboard -Iu13 -isystem $(U13_SDK)/Peripheral/inc -isystem $(U13_SDK)/Core
+DEVB_PERIPH := gpio rcc misc usart
+DEVB_SRCS  := $(wildcard devboard/*.c) u13/system.c $(COMMON)/fmt.c $(COMMON)/cli.c   $(COMMON)/uart.c $(COMMON)/systime.c
+DEVB_VSRCS := $(DEVB_PERIPH:%=$(U13_SDK)/Peripheral/src/ch32v30x_%.c) $(U13_SDK)/Core/core_riscv.c
+DEVB_ASM   := $(U13_ASM)
+
 # ---------------------------------------------------------------- dock
 DOCK_SDK   := $(WCH_SDK)/ch32v003/EVT/EXAM/SRC
 DOCK_ARCH  := -march=rv32ec_zicsr_zifencei -mabi=ilp32e
@@ -81,12 +93,14 @@ obj = $(addprefix $(BUILD)/$(1)/,$(addsuffix .o,$(subst ..,_up,$(basename $(2)))
 U13_OBJS := $(call obj,u13,$(U13_SRCS)) $(call obj,u13/vendor,$(U13_VSRCS) $(U13_ASM))
 U28_OBJS := $(call obj,u28,$(U28_SRCS)) $(call obj,u28/vendor,$(U28_VSRCS) $(U28_ASM))
 DOCK_OBJS := $(call obj,dock,$(DOCK_SRCS)) $(call obj,dock/vendor,$(DOCK_VSRCS) $(DOCK_ASM))
+DEVB_OBJS := $(call obj,devboard,$(DEVB_SRCS)) $(call obj,devboard/vendor,$(DEVB_VSRCS) $(DEVB_ASM))
 
-.PHONY: all u13 u28 dock clean flash-u13 flash-u28 flash-dock check-sdk test
+.PHONY: all u13 u28 dock devboard clean flash-u13 flash-u28 flash-dock check-sdk test
 all: u13 u28 dock
 u13: check-sdk $(BUILD)/u13.bin
 u28: check-sdk $(BUILD)/u28.bin
 dock: check-sdk $(BUILD)/dock.bin
+devboard: check-sdk $(BUILD)/devboard.bin
 
 check-sdk:
 	@test -d $(U13_SDK) -a -d $(U28_SDK) -a -d $(DOCK_SDK) || { echo "WCH SDK missing: run scripts/fetch-wch-sdk.sh"; exit 1; }
@@ -115,6 +129,7 @@ endef
 $(eval $(call rules,u13,U13,ch32v307))
 $(eval $(call rules,u28,U28,ch32l103))
 $(eval $(call rules,dock,DOCK,ch32v003))
+$(eval $(call rules,devboard,DEVB,ch32v307))
 
 flash-u13: $(BUILD)/u13.bin
 	$(WLINK) flash --address 0x08000000 $<
