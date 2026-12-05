@@ -172,7 +172,9 @@ void wdi_toggle(void) {
 }
 
 void iwdg_start(void) {
-  DBGMCU_Config(DBGMCU_IWDG_STOP, ENABLE);
+  /* No DBGMCU_Config(DBGMCU_IWDG_STOP): it writes CSR 0x7C0, which is debug-mode
+   * only and traps (illegal instruction) when the firmware runs it on a CH32L103.
+   * Consequence: the watchdog keeps counting while a debugger halts the core. */
   IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
   IWDG_SetPrescaler(IWDG_Prescaler_32); /* LSI ~40 kHz / 32 = 1.25 kHz */
   IWDG_SetReload(325u);                 /* ~260 ms */

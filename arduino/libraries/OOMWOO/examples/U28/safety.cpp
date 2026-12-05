@@ -74,8 +74,9 @@ void safety_begin() {
   charger_sm_init(&s_chg);
   s_loop_ms = millis();
 
-  // Independent watchdog: ~260 ms, frozen while a debugger halts the core.
-  DBGMCU_Config(DBGMCU_IWDG_STOP, ENABLE);
+  // Independent watchdog: ~260 ms. It keeps counting while a debugger halts the
+  // core: DBGMCU_Config(DBGMCU_IWDG_STOP) writes CSR 0x7C0, which is debug-mode
+  // only and traps (illegal instruction) when the firmware runs it on a CH32L103.
   IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);
   IWDG_SetPrescaler(IWDG_Prescaler_32);
   IWDG_SetReload(325);
